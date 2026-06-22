@@ -1,0 +1,9 @@
+RENTAL AGREEMENT
+This agreement is between Landlord and Tenant John Doe.
+Date: January 1 2024
+Property: 123 Main Street Chennai
+Monthly Rent: Rs 15000 payable by 5th of each month
+Tenant may use the property for any purpose.
+Landlord has no right to inspect.
+Security Deposit: Rs 30000
+Duration: 11 months
