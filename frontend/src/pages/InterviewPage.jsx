@@ -1,17 +1,16 @@
 import React, { useState } from 'react'
+import { motion } from 'framer-motion'
 import { MessageSquare, ChevronRight, FileText, CheckCircle, Loader2, AlertCircle, RotateCcw } from 'lucide-react'
 import api from '../services/api'
 import toast from 'react-hot-toast'
 
-const STAGES = ['situation', 'interview', 'report']
-
 export default function InterviewPage() {
-  const [stage, setStage]           = useState('situation')
-  const [situation, setSituation]   = useState('')
-  const [session, setSession]       = useState(null)   // { interview_id, questions, current_question_index, total_questions, next_question }
-  const [answer, setAnswer]         = useState('')
-  const [report, setReport]         = useState(null)
-  const [loading, setLoading]       = useState(false)
+  const [stage, setStage]         = useState('situation')
+  const [situation, setSituation] = useState('')
+  const [session, setSession]     = useState(null)
+  const [answer, setAnswer]       = useState('')
+  const [report, setReport]       = useState(null)
+  const [loading, setLoading]     = useState(false)
 
   async function handleStart(e) {
     e.preventDefault()
@@ -19,13 +18,10 @@ export default function InterviewPage() {
     setLoading(true)
     try {
       const res = await api.post('/interview/start', { initial_situation: situation })
-      setSession(res.data)
-      setStage('interview')
+      setSession(res.data); setStage('interview')
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Could not start interview. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+    } finally { setLoading(false) }
   }
 
   async function handleAnswer(e) {
@@ -39,24 +35,17 @@ export default function InterviewPage() {
       })
       setAnswer('')
       if (res.data.status === 'completed') {
-        setReport(res.data.case_understanding)
-        setStage('report')
+        setReport(res.data.case_understanding); setStage('report')
       } else {
         setSession(prev => ({ ...prev, ...res.data }))
       }
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to submit answer.')
-    } finally {
-      setLoading(false)
-    }
+    } finally { setLoading(false) }
   }
 
   function handleReset() {
-    setStage('situation')
-    setSituation('')
-    setSession(null)
-    setAnswer('')
-    setReport(null)
+    setStage('situation'); setSituation(''); setSession(null); setAnswer(''); setReport(null)
   }
 
   const progress = session
@@ -64,157 +53,128 @@ export default function InterviewPage() {
     : 0
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+    <div className="page-container animate-fade-in" style={{ maxWidth: '640px' }}>
 
       {/* Header */}
-      <div className="card">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 rounded-xl bg-primary-500/15 flex items-center justify-center">
-            <MessageSquare size={20} className="text-primary-400" />
+      <div className="page-header-card">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
+            <MessageSquare size={26} className="text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-white">AI Legal Interview</h2>
-            <p className="text-slate-500 text-sm">Tell your situation — AI asks the right questions</p>
+            <h1 className="text-white" style={{ fontSize: '24px' }}>AI Legal Interview</h1>
+            <p className="text-blue-200 text-sm font-medium mt-1">Tell your situation — AI asks the right questions</p>
           </div>
         </div>
       </div>
 
-      {/* Stage: Situation Input */}
+      {/* Stage: Situation */}
       {stage === 'situation' && (
-        <div className="card animate-slide-up">
-          <p className="text-slate-300 text-sm mb-4">
-            Describe your legal situation in your own words. The AI will ask you 5 targeted questions
-            to fully understand your case, then generate a Case Understanding Report.
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card">
+          <p className="text-[#374151] text-base leading-relaxed mb-6">
+            Describe your legal situation in your own words. The AI will ask you <strong className="text-[#0F172A]">5 targeted questions</strong> to fully understand your case, then generate a Case Understanding Report.
           </p>
-          <form onSubmit={handleStart} className="space-y-4">
+          <form onSubmit={handleStart} className="space-y-6">
             <div>
               <label className="label">Your Situation</label>
               <textarea
-                className="input-field resize-none"
-                rows={5}
-                placeholder="e.g. My tenant used my house for illegal activities without my knowledge. Police contacted me..."
+                className="input-field"
+                rows={6}
+                placeholder="e.g. My tenant used my house for illegal activities without my knowledge. Police contacted me and I am worried about my legal liability..."
                 value={situation}
                 onChange={e => setSituation(e.target.value)}
               />
-              <p className="text-xs text-slate-600 mt-1">{situation.length} characters</p>
+              <p className="char-count">{situation.length} characters (minimum 10)</p>
             </div>
-            <button type="submit" disabled={loading || situation.trim().length < 10} className="btn-primary w-full flex items-center justify-center gap-2">
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <ChevronRight size={16} />}
-              {loading ? 'Starting Interview…' : 'Start AI Interview'}
+            <button type="submit" disabled={loading || situation.trim().length < 10}
+              className="btn-primary w-full text-base py-4">
+              {loading ? <><Loader2 size={18} className="animate-spin" /> Starting Interview…</> : <><ChevronRight size={18} /> Start AI Interview</>}
             </button>
           </form>
-
-          <div className="mt-4 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-400">
-            <AlertCircle size={13} className="shrink-0 mt-0.5" />
-            JanNyaya AI provides legal awareness only. It does not determine guilt or innocence.
-            Always consult a qualified legal professional.
+          <div className="warning-box mt-6">
+            <AlertCircle size={15} className="shrink-0 mt-0.5 text-amber-600" />
+            <span>JanNyaya AI provides legal awareness only. Always consult a qualified legal professional.</span>
           </div>
-        </div>
+        </motion.div>
       )}
 
-      {/* Stage: Interview Q&A */}
+      {/* Stage: Interview */}
       {stage === 'interview' && session && (
-        <div className="card animate-slide-up space-y-5">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card space-y-6">
           {/* Progress */}
           <div>
-            <div className="flex justify-between text-xs text-slate-400 mb-2">
+            <div className="flex justify-between text-sm font-semibold text-[#374151] mb-2">
               <span>Question {session.current_question_index + 1} of {session.total_questions}</span>
-              <span>{progress}% complete</span>
+              <span className="text-[#2563EB]">{progress}% complete</span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="w-full bg-[#E2E8F0] rounded-full h-3">
               <div
-                className="bg-primary-500 h-2 rounded-full transition-all duration-500"
-                style={{ width: `${progress}%` }}
+                className="h-3 rounded-full transition-all duration-500"
+                style={{ width: `${progress}%`, background: 'linear-gradient(135deg, #2563EB, #1D4ED8)' }}
               />
             </div>
           </div>
 
-          {/* Situation recap (first question only) */}
           {session.current_question_index === 0 && (
-            <div className="bg-slate-800/50 rounded-xl p-3 text-sm text-slate-400 border border-slate-700">
-              <p className="text-xs font-semibold text-slate-500 mb-1">Your situation</p>
-              <p className="italic">"{situation}"</p>
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+              <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wide mb-1">Your situation</p>
+              <p className="text-sm text-[#374151] italic leading-relaxed">"{situation}"</p>
             </div>
           )}
 
-          {/* Current Question */}
-          <div className="bg-primary-900/20 border border-primary-700/30 rounded-xl p-4">
-            <p className="text-xs font-semibold text-primary-400 mb-2">
+          <div className="bg-[#EFF6FF] border-2 border-[#BFDBFE] rounded-xl p-5">
+            <p className="text-xs font-bold text-[#2563EB] uppercase tracking-widest mb-2">
               ⚖️ Question {session.current_question_index + 1}
             </p>
-            <p className="text-white font-medium">{session.next_question}</p>
+            <p className="text-[#0F172A] font-semibold text-base leading-relaxed">{session.next_question}</p>
           </div>
 
-          {/* Answer Input */}
-          <form onSubmit={handleAnswer} className="space-y-3">
-            <textarea
-              className="input-field resize-none"
-              rows={4}
-              placeholder="Type your answer here…"
-              value={answer}
-              onChange={e => setAnswer(e.target.value)}
-              autoFocus
-            />
-            <button type="submit" disabled={loading || !answer.trim()} className="btn-primary w-full flex items-center justify-center gap-2">
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <ChevronRight size={16} />}
+          <form onSubmit={handleAnswer} className="space-y-4">
+            <div>
+              <label className="label">Your Answer</label>
+              <textarea
+                className="input-field"
+                rows={5}
+                placeholder="Type your answer here…"
+                value={answer}
+                onChange={e => setAnswer(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <button type="submit" disabled={loading || !answer.trim()}
+              className="btn-primary w-full text-base py-4">
               {loading
-                ? (session.current_question_index + 1 === session.total_questions ? 'Generating Report…' : 'Submitting…')
-                : (session.current_question_index + 1 === session.total_questions ? 'Submit & Generate Report' : 'Next Question')}
+                ? <><Loader2 size={18} className="animate-spin" /> {session.current_question_index + 1 === session.total_questions ? 'Generating Report…' : 'Submitting…'}</>
+                : <><ChevronRight size={18} /> {session.current_question_index + 1 === session.total_questions ? 'Submit & Generate Report' : 'Next Question'}</>}
             </button>
           </form>
-        </div>
+        </motion.div>
       )}
 
-      {/* Stage: Case Understanding Report */}
+      {/* Stage: Report */}
       {stage === 'report' && report && (
-        <div className="space-y-4 animate-slide-up">
-          <div className="card border-emerald-700/30 bg-emerald-900/10">
-            <div className="flex items-center gap-2 mb-1">
-              <CheckCircle size={18} className="text-emerald-400" />
-              <h3 className="font-bold text-white">Case Understanding Report</h3>
+        <div className="space-y-5 animate-slide-up">
+          <div className="card-sm">
+            <div className="flex items-center gap-3 mb-1">
+              <CheckCircle size={22} className="text-emerald-600" />
+              <h2 className="font-display font-bold text-[#0F172A]" style={{ fontSize: '20px' }}>Case Understanding Report</h2>
             </div>
-            <p className="text-sm text-slate-400">Generated by AI based on your interview responses</p>
+            <p className="text-sm text-[#6B7280] font-medium">Generated by AI based on your interview responses</p>
           </div>
 
-          <ReportSection
-            color="blue"
-            icon="📁"
-            title="Issue Category"
-            items={[report.category]}
-            single
-          />
-          <ReportSection
-            color="green"
-            icon="✅"
-            title="Known Facts"
-            items={report.known_facts}
-          />
-          <ReportSection
-            color="yellow"
-            icon="⚠️"
-            title="Missing Information"
-            items={report.missing_info}
-          />
-          <ReportSection
-            color="purple"
-            icon="📄"
-            title="Required Documents"
-            items={report.required_documents}
-          />
-          <ReportSection
-            color="primary"
-            icon="🚀"
-            title="Suggested Next Steps"
-            items={report.next_steps}
-          />
+          <ReportSection color="blue"   icon="📁" title="Issue Category"        items={[report.category]}          single />
+          <ReportSection color="green"  icon="✅" title="Known Facts"           items={report.known_facts} />
+          <ReportSection color="yellow" icon="⚠️" title="Missing Information"   items={report.missing_info} />
+          <ReportSection color="purple" icon="📄" title="Required Documents"    items={report.required_documents} />
+          <ReportSection color="navy"   icon="🚀" title="Suggested Next Steps"  items={report.next_steps} />
 
-          <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-400">
-            <AlertCircle size={13} className="shrink-0 mt-0.5" />
-            This report is for legal awareness only. Consult a qualified legal professional for advice specific to your situation.
+          <div className="warning-box">
+            <AlertCircle size={15} className="shrink-0 mt-0.5 text-amber-600" />
+            <span>This report is for legal awareness only. Consult a qualified legal professional for advice specific to your situation.</span>
           </div>
 
-          <button onClick={handleReset} className="btn-secondary w-full flex items-center justify-center gap-2">
-            <RotateCcw size={15} /> Start New Interview
+          <button onClick={handleReset} className="btn-secondary w-full">
+            <RotateCcw size={16} /> Start New Interview
           </button>
         </div>
       )}
@@ -223,31 +183,29 @@ export default function InterviewPage() {
 }
 
 function ReportSection({ color, icon, title, items, single }) {
-  const colorMap = {
-    blue:    'bg-blue-900/20 border-blue-700/30',
-    green:   'bg-emerald-900/20 border-emerald-700/30',
-    yellow:  'bg-yellow-900/20 border-yellow-700/30',
-    purple:  'bg-purple-900/20 border-purple-700/30',
-    primary: 'bg-primary-900/20 border-primary-700/30',
+  const map = {
+    blue:   { card: 'result-card-blue',   title: 'text-blue-800',    bullet: 'text-blue-600',    text: 'text-blue-900' },
+    green:  { card: 'result-card-green',  title: 'text-emerald-800', bullet: 'text-emerald-600', text: 'text-emerald-900' },
+    yellow: { card: 'result-card-yellow', title: 'text-amber-800',   bullet: 'text-amber-600',   text: 'text-amber-900' },
+    purple: { card: 'result-card-purple', title: 'text-violet-800',  bullet: 'text-violet-600',  text: 'text-violet-900' },
+    navy:   { card: 'result-card-navy',   title: 'text-[#1E3A5F]',   bullet: 'text-[#2563EB]',   text: 'text-[#0F172A]' },
   }
-  const textMap = {
-    blue: 'text-blue-400', green: 'text-emerald-400',
-    yellow: 'text-yellow-400', purple: 'text-purple-400', primary: 'text-primary-400',
-  }
+  const s = map[color]
   return (
-    <div className={`card ${colorMap[color]}`}>
-      <p className={`text-xs font-semibold mb-3 ${textMap[color]}`}>{icon} {title}</p>
-      {single ? (
-        <p className="text-white font-semibold">{items[0]}</p>
-      ) : (
-        <ul className="space-y-1.5">
-          {items.map((item, i) => (
-            <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-              <span className={`shrink-0 ${textMap[color]}`}>•</span> {item}
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className={s.card}>
+      <p className={`label-sm ${s.title} mb-3`}>{icon} {title}</p>
+      {single
+        ? <p className={`font-bold text-base ${s.text}`}>{items?.[0]}</p>
+        : (
+          <ul className="space-y-2">
+            {items?.map((item, i) => (
+              <li key={i} className={`text-sm flex items-start gap-2 ${s.text}`}>
+                <span className={`shrink-0 font-bold ${s.bullet}`}>•</span> {item}
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   )
 }

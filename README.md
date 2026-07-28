@@ -105,7 +105,7 @@ Open a VS Code PowerShell terminal and run:
 $env:PYTHONIOENCODING="utf-8"
 
 # Navigate to backend directory
-cd "JanNyaya-AI/backend"
+ cd "C:\Users\rguna\Downloads\JanNyaya AI\JanNyaya-AI\backend"
 
 # Start the uvicorn server
 venv\Scripts\python.exe -u -m uvicorn main:app --reload --port 8000
@@ -115,7 +115,7 @@ venv\Scripts\python.exe -u -m uvicorn main:app --reload --port 8000
 Open a separate VS Code terminal and run:
 ```powershell
 # Navigate to frontend directory
-cd "JanNyaya-AI/frontend"
+cd "C:\Users\rguna\Downloads\JanNyaya AI\JanNyaya-AI\frontend"
 
 # Make sure you have a .env file containing the backend endpoint:
 # VITE_API_BASE_URL=http://localhost:8000

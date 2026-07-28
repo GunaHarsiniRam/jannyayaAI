@@ -119,14 +119,17 @@ async def run_rag_query(
         )
         sources = []
 
+    # Generate suggested_actions SEPARATELY — never from the answer text
+    suggested_actions = await _generate_action_items(query, answer, language)
+
     return {
-        "answer":           answer,
-        "legal_category":   _classify_legal_category(query),
-        "sources":          sources,
-        "suggested_actions":_extract_action_items(answer),
+        "answer":            answer,
+        "legal_category":    _classify_legal_category(query),
+        "sources":           sources,
+        "suggested_actions": suggested_actions,
         "required_documents":_extract_document_list(answer),
-        "confidence":       min(1.0, len(sources) / 5 * 0.8 + 0.2),
-        "language":         language,
+        "confidence":        min(1.0, len(sources) / 5 * 0.8 + 0.2),
+        "language":          language,
     }
 
 
@@ -146,16 +149,58 @@ def _classify_legal_category(query: str) -> str:
     return "General Legal"
 
 
-def _extract_action_items(text: str) -> List[str]:
-    lines   = text.split("\n")
-    actions = []
-    for line in lines:
-        line = line.strip()
-        if line.startswith(("- ", "• ", "* ", "1.", "2.", "3.", "4.", "5.", "6.")):
-            cleaned = line.lstrip("-•*1234567890. ").strip()
-            if len(cleaned) > 10:
+async def _generate_action_items(query: str, answer: str, language: str) -> List[str]:
+    """
+    Generate practical next steps INDEPENDENTLY from the answer.
+    These must be short, action-oriented, and never repeat the answer content.
+    """
+    lang_name = LANGUAGE_NAMES.get(language, "English")
+    prompt = (
+        f"Based on this legal situation: {query[:300]}\n\n"
+        "Generate exactly 5-6 short, practical, action-oriented next steps the person should take immediately.\n"
+        "Rules:\n"
+        "- Each step must be a concrete action (verb-first)\n"
+        "- Maximum 12 words per step\n"
+        "- No explanations, no legal theory\n"
+        "- Must be different from the legal explanation already given\n"
+        f"- Respond in {lang_name}\n"
+        "Format: one action per line, starting with a number (1. 2. 3. etc.)"
+    )
+    try:
+        llm = get_llm(temperature=0.3, max_tokens=300)
+        from langchain_core.messages import HumanMessage
+        resp = await llm.ainvoke([HumanMessage(content=prompt)])
+        lines = resp.content.strip().split("\n")
+        actions = []
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            cleaned = line.lstrip("0123456789.-•* ").strip()
+            if len(cleaned) > 5:
                 actions.append(cleaned)
-    return actions[:6]
+        return actions[:6]
+    except Exception:
+        # Fallback: generic actions based on category
+        category = _classify_legal_category(query)
+        return _fallback_actions(category)
+
+
+def _fallback_actions(category: str) -> List[str]:
+    defaults = [
+        "Collect and preserve all relevant documents",
+        "Record all dates, events, and communications",
+        "Avoid signing any new documents without legal review",
+        "Do not destroy or alter any evidence",
+        "Contact the appropriate authority or court",
+        "Consult a qualified legal professional immediately",
+    ]
+    specific = {
+        "Property & Rental Law":   ["Secure your rental agreement and receipts", "Document property condition with photos", "Send a written notice to the other party", "File a complaint with the Rent Control Authority", "Consult a property lawyer"],
+        "Labour & Employment Law": ["Collect all salary slips and employment records", "Send a written demand notice to employer", "File a complaint with the Labour Commissioner", "Preserve all communication with employer", "Consult a labour law advocate"],
+        "Criminal Law":            ["Do not speak to police without a lawyer present", "Contact a criminal lawyer immediately", "Preserve all evidence and witnesses", "Apply for anticipatory bail if needed", "File a counter-complaint if applicable"],
+    }
+    return specific.get(category, defaults)
 
 
 def _extract_document_list(text: str) -> List[str]:

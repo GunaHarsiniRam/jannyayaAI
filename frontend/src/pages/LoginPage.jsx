@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Scale, Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { Scale, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 
@@ -26,23 +26,29 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4"
+      style={{
+        background: 'radial-gradient(ellipse at 30% 40%, rgba(30,58,110,0.25) 0%, transparent 60%), #030810',
+      }}
+    >
       <div className="w-full max-w-md">
+
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center mx-auto mb-4 shadow-2xl shadow-primary-900/40">
-            <Scale size={26} className="text-white" />
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-500 to-navy-700 flex items-center justify-center mx-auto mb-4 shadow-navy border border-gold-500/30">
+            <Scale size={28} className="text-gold-400" />
           </div>
           <h1 className="text-2xl font-bold text-white">Welcome back</h1>
           <p className="text-slate-500 text-sm mt-1">Sign in to JanNyaya AI</p>
         </div>
 
-        <div className="card">
+        <div className="card-glass">
           <form onSubmit={handleSubmit} className="space-y-5">
+
             <div>
               <label className="label">Email address</label>
               <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="email"
                   required
@@ -57,7 +63,7 @@ export default function LoginPage() {
             <div>
               <label className="label">Password</label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type={showPw ? 'text' : 'password'}
                   required
@@ -66,21 +72,32 @@ export default function LoginPage() {
                   onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
                   className="input-field pl-10 pr-10"
                 />
-                <button type="button" onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">
-                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                >
+                  {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-              {loading ? 'Signing in…' : 'Sign In'}
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-gold w-full py-3 flex items-center justify-center gap-2"
+            >
+              {loading
+                ? 'Signing in…'
+                : <><span>Sign In</span><ArrowRight size={16} /></>}
             </button>
           </form>
 
-          <p className="text-center text-slate-500 text-sm mt-6">
+          <div className="gold-line my-5 opacity-20" />
+
+          <p className="text-center text-slate-500 text-sm">
             Don't have an account?{' '}
-            <Link to="/register" className="text-primary-400 hover:text-primary-300 font-medium">
+            <Link to="/register" className="text-gold-400 hover:text-gold-300 font-semibold transition-colors">
               Create one
             </Link>
           </p>

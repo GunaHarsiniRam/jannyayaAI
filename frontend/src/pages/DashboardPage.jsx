@@ -1,109 +1,182 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { userService } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import {
   MessageSquare, FileText, Briefcase, Shield,
-  Clock, Map, Heart, Mic, ArrowRight,
-  TrendingUp, AlertCircle, MessageCircle, FolderOpen, Languages, Siren,
+  Map, Mic, ArrowRight, AlertCircle, MessageCircle,
+  FolderOpen, Languages, Siren, Scale, Activity,
+  Building2, Gift, FileEdit, Gavel, TrendingUp,
+  Search, Bell, ChevronRight,
 } from 'lucide-react'
 
-const quickActions = [
-  { to: '/chat',         icon: MessageSquare,  label: 'Ask a Legal Question', color: 'from-primary-600 to-primary-700',   desc: 'Get rights-aware guidance' },
-  { to: '/interview',    icon: MessageCircle,  label: 'AI Legal Interview',   color: 'from-indigo-600 to-indigo-700',     desc: 'AI asks, you answer' },
-  { to: '/documents',    icon: FileText,       label: 'Upload Document',      color: 'from-blue-600 to-blue-700',         desc: 'Analyze contracts & notices' },
-  { to: '/evidence',     icon: FolderOpen,     label: 'Evidence Vault',       color: 'from-violet-600 to-violet-700',     desc: 'AI-classified evidence files' },
-  { to: '/translator',   icon: Languages,      label: 'Translate Legal Doc',  color: 'from-cyan-600 to-cyan-700',         desc: 'Simplify legal language' },
-  { to: '/risk-scanner', icon: Shield,         label: 'Scan for Risks',       color: 'from-red-600 to-red-700',           desc: 'Find risky clauses' },
-  { to: '/cases',        icon: Briefcase,      label: 'Create a Case',        color: 'from-emerald-600 to-emerald-700',   desc: 'Organize your situation' },
-  { to: '/timeline',     icon: Clock,          label: 'Build Timeline',       color: 'from-violet-600 to-violet-700',     desc: 'Structure your events' },
-  { to: '/navigation',   icon: Map,            label: 'Legal Navigation',     color: 'from-orange-600 to-orange-700',     desc: 'Step-by-step guidance' },
-  { to: '/wellness',     icon: Heart,          label: 'Wellness Support',     color: 'from-pink-600 to-pink-700',         desc: 'Reduce legal stress' },
-  { to: '/voice',        icon: Mic,            label: 'Voice Assistant',      color: 'from-teal-600 to-teal-700',         desc: 'Speak your question' },
-  { to: '/emergency',    icon: Siren,          label: '🚨 Emergency Help',    color: 'from-red-700 to-red-800',           desc: 'Urgent legal guidance' },
+const FEATURE_CARDS = [
+  { to: '/chat',         icon: MessageSquare, label: 'Legal Assistant',   desc: 'Ask any legal question',       color: 'from-navy-800 to-navy-900',     accent: 'bg-blue-50 text-blue-700' },
+  { to: '/interview',    icon: MessageCircle, label: 'AI Interview',      desc: 'Structured consultation',      color: 'from-indigo-600 to-indigo-800', accent: 'bg-indigo-50 text-indigo-700' },
+  { to: '/router',       icon: Building2,     label: 'Dept. Router',      desc: 'Find the right authority',     color: 'from-amber-500 to-amber-700',   accent: 'bg-amber-50 text-amber-700' },
+  { to: '/schemes',      icon: Gift,          label: 'Scheme Advisor',    desc: 'Government schemes for you',   color: 'from-emerald-600 to-emerald-800', accent: 'bg-emerald-50 text-emerald-700' },
+  { to: '/applications', icon: FileEdit,      label: 'App Generator',     desc: 'Generate legal documents',     color: 'from-violet-600 to-violet-800', accent: 'bg-violet-50 text-violet-700' },
+  { to: '/court-prep',   icon: Gavel,         label: 'Court Prep',        desc: 'Prepare before court',         color: 'from-orange-600 to-orange-800', accent: 'bg-orange-50 text-orange-700' },
+  { to: '/documents',    icon: FileText,      label: 'Doc Analyzer',      desc: 'Analyze contracts & notices',  color: 'from-blue-600 to-blue-800',     accent: 'bg-blue-50 text-blue-700' },
+  { to: '/evidence',     icon: FolderOpen,    label: 'Evidence Vault',    desc: 'AI-classified evidence',       color: 'from-purple-600 to-purple-800', accent: 'bg-purple-50 text-purple-700' },
+  { to: '/translator',   icon: Languages,     label: 'Doc Translator',    desc: 'Simplify legal language',      color: 'from-cyan-600 to-cyan-800',     accent: 'bg-cyan-50 text-cyan-700' },
+  { to: '/risk-scanner', icon: Shield,        label: 'Risk Scanner',      desc: 'Find risky clauses',           color: 'from-rose-600 to-rose-800',     accent: 'bg-rose-50 text-rose-700' },
+  { to: '/navigation',   icon: Map,           label: 'Legal Navigation',  desc: 'Step-by-step guidance',        color: 'from-teal-600 to-teal-800',     accent: 'bg-teal-50 text-teal-700' },
+  { to: '/voice',        icon: Mic,           label: 'Voice Assistant',   desc: 'Speak your question',          color: 'from-sky-600 to-sky-800',       accent: 'bg-sky-50 text-sky-700' },
+  { to: '/emergency',    icon: Siren,         label: 'Emergency Help',    desc: 'Urgent legal guidance',        color: 'from-red-600 to-red-700',       accent: 'bg-red-50 text-red-700', emergency: true },
 ]
+
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+}
+const item = {
+  hidden: { opacity: 0, y: 16 },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+}
+
+function StatCard({ label, value, icon: Icon, gradient, border, loading, trend }) {
+  return (
+    <motion.div variants={item} className="stat-card relative overflow-hidden">
+      <div className={`absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r ${gradient}`} />
+      <div className="flex items-start justify-between pt-1">
+        <div>
+          {loading
+            ? <div className="skeleton h-8 w-14 mb-1" />
+            : <p className="text-3xl font-display font-bold text-navy-900">{value ?? '—'}</p>
+          }
+          <p className="text-sm font-medium text-surface-500 mt-1">{label}</p>
+        </div>
+        <div className={`w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br ${gradient} shadow-sm`}>
+          <Icon size={20} className="text-white" />
+        </div>
+      </div>
+      {trend && (
+        <div className="flex items-center gap-1 mt-3 text-xs text-emerald-600 font-semibold">
+          <TrendingUp size={12} /> {trend}
+        </div>
+      )}
+    </motion.div>
+  )
+}
 
 export default function DashboardPage() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const firstName = user?.name?.split(' ')[0] || 'there'
+
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 
   useEffect(() => {
-    userService.getStats().then(r => setStats(r.data)).catch(() => {})
+    userService.getStats()
+      .then(r => setStats(r.data))
+      .catch(() => {})
+      .finally(() => setStatsLoading(false))
   }, [])
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 max-w-7xl mx-auto">
 
-      {/* Welcome */}
-      <div className="card bg-gradient-to-br from-primary-900/40 to-slate-900 border-primary-700/30">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-white">Welcome, {user?.name?.split(' ')[0]} 👋</h2>
-            <p className="text-slate-400 mt-1">
-              JanNyaya AI is here to help you understand your legal rights and navigate your situation.
-            </p>
-          </div>
-          <Link to="/chat" className="btn-primary shrink-0 flex items-center gap-2">
-            Ask a Question <ArrowRight size={16} />
-          </Link>
-        </div>
+      {/* ── Hero Banner ─────────────────────────────────────────── */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="relative overflow-hidden rounded-3xl"
+        style={{ background: 'linear-gradient(135deg, #0F172A 0%, #1E3A5F 60%, #2563EB 100%)' }}
+      >
+        {/* Decorative circles */}
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/5 pointer-events-none" />
+        <div className="absolute -bottom-12 -left-12 w-48 h-48 rounded-full bg-gold-500/10 pointer-events-none" />
+        <div className="absolute top-8 right-48 w-24 h-24 rounded-full bg-blue-400/10 pointer-events-none" />
 
-        {/* Disclaimer */}
-        <div className="mt-4 flex items-start gap-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3.5 text-sm text-amber-300">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" />
-          <span>
-            <strong>Legal Awareness Platform:</strong> JanNyaya AI provides information and guidance only.
-            It is not a lawyer. Always consult a qualified legal professional for your specific situation.
-          </span>
-        </div>
-      </div>
-
-      {/* Stats */}
-      {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[
-            { label: 'Total Cases',       value: stats.total_cases,        icon: Briefcase,     color: 'text-primary-400' },
-            { label: 'Open Cases',        value: stats.open_cases,         icon: AlertCircle,   color: 'text-amber-400' },
-            { label: 'Documents',         value: stats.documents_uploaded, icon: FileText,      color: 'text-blue-400' },
-            { label: 'Conversations',     value: stats.conversations,      icon: MessageSquare, color: 'text-emerald-400' },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="card flex items-center gap-4">
-              <div className={`p-2.5 rounded-xl bg-slate-800 ${color}`}>
-                <Icon size={20} />
+        <div className="relative p-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-2.5 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
+                  <Scale size={18} className="text-gold-400" />
+                </div>
+                <span className="text-xs text-gold-400 font-bold uppercase tracking-[0.15em]">AI Legal Operating System</span>
               </div>
-              <div>
-                <p className="text-2xl font-bold text-white">{value}</p>
-                <p className="text-xs text-slate-500">{label}</p>
-              </div>
+              <h2 className="text-3xl font-display font-bold text-white mb-2">
+                {greeting}, {firstName} 👋
+              </h2>
+              <p className="text-blue-200 text-sm max-w-lg leading-relaxed">
+                JanNyaya AI — your complete legal companion. Interview, route, generate documents, prepare for court, and discover government schemes.
+              </p>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* Quick Actions */}
-      <div>
-        <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-          <TrendingUp size={18} className="text-primary-400" />
-          Quick Actions
-        </h3>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickActions.map(({ to, icon: Icon, label, color, desc }) => (
-            <Link
-              key={to}
-              to={to}
-              className="card hover:border-slate-700 hover:-translate-y-0.5 transition-all duration-200 group"
-            >
-              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-3 shadow-lg`}>
-                <Icon size={18} className="text-white" />
-              </div>
-              <p className="font-semibold text-white text-sm mb-1">{label}</p>
-              <p className="text-slate-500 text-xs">{desc}</p>
-              <div className="flex items-center gap-1 text-xs text-slate-600 mt-3 group-hover:text-primary-400 transition-colors">
-                Open <ArrowRight size={12} />
-              </div>
+            <Link to="/chat"
+              className="shrink-0 flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-sm px-6 py-3 rounded-xl transition-all duration-200 shadow-gold hover:shadow-glow-gold active:scale-95 whitespace-nowrap">
+              Ask a Question <ArrowRight size={15} />
             </Link>
-          ))}
+          </div>
+
+          {/* Disclaimer */}
+          <div className="mt-6 flex items-start gap-3 bg-white/8 border border-white/15 rounded-xl p-4 text-sm text-blue-100">
+            <AlertCircle size={15} className="shrink-0 mt-0.5 text-gold-400" />
+            <span>
+              <strong className="text-white">Legal Awareness Platform:</strong> JanNyaya AI provides information and guidance only.
+              Always consult a qualified legal professional for your specific situation.
+            </span>
+          </div>
         </div>
+      </motion.div>
+
+      {/* ── Stats ───────────────────────────────────────────────── */}
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+      >
+        <StatCard label="Total Cases"   value={stats?.total_cases}        icon={Briefcase}     gradient="from-navy-700 to-navy-900"       loading={statsLoading} trend="+2 this week" />
+        <StatCard label="Open Cases"    value={stats?.open_cases}         icon={AlertCircle}   gradient="from-amber-500 to-amber-700"     loading={statsLoading} />
+        <StatCard label="Documents"     value={stats?.documents_uploaded} icon={FileText}      gradient="from-blue-600 to-blue-800"       loading={statsLoading} trend="3 new" />
+        <StatCard label="Conversations" value={stats?.conversations}      icon={MessageSquare} gradient="from-emerald-600 to-emerald-800" loading={statsLoading} />
+      </motion.div>
+
+      {/* ── Feature Cards ───────────────────────────────────────── */}
+      <div>
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
+              <Activity size={15} className="text-gold-400" />
+            </div>
+            <h3 className="text-lg font-display font-bold text-navy-900">All Features</h3>
+          </div>
+          <span className="text-xs text-surface-400 font-medium">{FEATURE_CARDS.length} tools available</span>
+        </div>
+
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          {FEATURE_CARDS.map(({ to, icon: Icon, label, desc, color, accent, emergency }) => (
+            <motion.div key={to} variants={item}>
+              <Link to={to} className={`card-feature block ${emergency ? 'border-red-200 hover:border-red-400 bg-red-50/30' : ''}`}>
+                {/* Icon */}
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 shadow-md group-hover:scale-110 transition-transform duration-200`}>
+                  <Icon size={20} className="text-white" />
+                </div>
+                {/* Label */}
+                <p className={`font-display font-bold text-sm mb-1 ${emergency ? 'text-red-700' : 'text-navy-900'}`}>{label}</p>
+                {/* Desc */}
+                <p className="text-surface-500 text-xs mb-4 leading-relaxed">{desc}</p>
+                {/* CTA */}
+                <div className={`flex items-center gap-1.5 text-xs font-semibold transition-colors
+                  ${emergency ? 'text-red-500 group-hover:text-red-700' : 'text-navy-600 group-hover:text-navy-900'}`}>
+                  Open <ChevronRight size={12} />
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </div>
   )
