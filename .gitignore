@@ -47,8 +47,11 @@ documents/processed/*
 # ─── Vector Store ─────────────────────────────────────────────────────────────
 ai-engine/embeddings/chroma_db/
 ai-engine/embeddings/faiss_index/
+backend/ai-engine/embeddings/chroma_db/
+backend/chroma_db/
 *.pkl
 *.faiss
+*.bin
 
 # ─── IDE / OS ─────────────────────────────────────────────────────────────────
 .vscode/
