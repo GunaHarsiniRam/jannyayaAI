@@ -41,8 +41,8 @@ function NewCaseModal({ onClose, onCreate }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="card w-full max-w-lg border-navy-700/60">
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+      <div className="card w-full max-w-lg">
         <h3 className="text-lg font-bold text-white mb-5">Create New Case</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -108,7 +108,7 @@ export default function CasesPage() {
           <h2 className="text-xl font-bold text-white">My Cases</h2>
           <p className="text-slate-500 text-sm">{total} case{total !== 1 ? 's' : ''} total</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-gold flex items-center gap-2">
+        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
           <Plus size={16} /> New Case
         </button>
       </div>
@@ -130,7 +130,7 @@ export default function CasesPage() {
         <div className="space-y-3">
           {cases.map(c => (
             <Link key={c.id} to={`/cases/${c.id}`}
-              className="card flex items-center gap-4 hover:border-navy-600/60 hover:-translate-y-0.5 transition-all group cursor-pointer">
+              className="card flex items-center gap-4 hover:border-slate-700 transition-all group cursor-pointer">
               <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
                 <Briefcase size={18} className={CATEGORY_COLORS[c.category] || 'text-slate-400'} />
               </div>

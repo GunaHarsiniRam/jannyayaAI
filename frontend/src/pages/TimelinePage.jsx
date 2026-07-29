@@ -88,12 +88,12 @@ export default function TimelinePage() {
                 {result.events?.map((event, i) => (
                   <div key={i} className="relative flex gap-5">
                     <div className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center shadow-lg z-10
-                      ${SIG_COLOR[event.significance] || 'bg-navy-500'}`}>
+                      ${SIG_COLOR[event.significance] || 'bg-primary-500'}`}>
                       <span className="text-white text-xs font-bold">{i + 1}</span>
                     </div>
                     <div className="flex-1 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
                       {event.date && (
-                        <p className="text-xs text-gold-400 font-semibold mb-1 flex items-center gap-1">
+                        <p className="text-xs text-primary-400 font-semibold mb-1 flex items-center gap-1">
                           <Clock size={11} /> {event.date}
                         </p>
                       )}
@@ -114,14 +114,14 @@ export default function TimelinePage() {
           </div>
 
           {result.current_stage && (
-            <div className="card bg-gradient-to-br from-navy-800/60 to-navy-900 border-navy-600/40">
+            <div className="card bg-gradient-to-br from-primary-900/30 to-slate-900 border-primary-700/30">
               <div className="flex items-center gap-2 mb-2">
-                <AlertCircle size={16} className="text-gold-400" />
+                <AlertCircle size={16} className="text-primary-400" />
                 <p className="font-semibold text-white">Current Stage</p>
               </div>
               <p className="text-slate-300 text-sm">{result.current_stage}</p>
               {result.recommended_next_step && (
-                <div className="mt-3 flex items-start gap-2 text-sm text-gold-300">
+                <div className="mt-3 flex items-start gap-2 text-sm text-primary-300">
                   <ChevronRight size={14} className="shrink-0 mt-0.5" />
                   <span><strong>Next Step:</strong> {result.recommended_next_step}</span>
                 </div>

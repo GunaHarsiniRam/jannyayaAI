@@ -105,7 +105,7 @@ Open a VS Code PowerShell terminal and run:
 $env:PYTHONIOENCODING="utf-8"
 
 # Navigate to backend directory
- cd "C:\Users\rguna\Downloads\JanNyaya AI\JanNyaya-AI\backend"
+cd "C:\Users\rguna\Downloads\JanNyaya AI\JanNyaya-AI\backend"
 
 # Start the uvicorn server
 venv\Scripts\python.exe -u -m uvicorn main:app --reload --port 8000
@@ -129,7 +129,7 @@ npm run dev
 Open a VS Code terminal and run:
 ```powershell
 # Navigate to backend directory
-cd "backend"
+cd "C:\Users\rguna\Downloads\JanNyaya AI\JanNyaya-AI\backend"
 
 # Run seed data script with UTF-8 encoding enabled
 $env:PYTHONIOENCODING="utf-8"

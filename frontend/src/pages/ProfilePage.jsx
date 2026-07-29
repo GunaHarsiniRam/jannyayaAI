@@ -66,7 +66,7 @@ export default function ProfilePage() {
       {/* Avatar + Stats */}
       <div className="card">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-500 to-navy-700 flex items-center justify-center text-2xl font-bold text-gold-400 shadow-navy border border-gold-500/20">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-2xl font-bold text-white shadow-lg shadow-primary-900/30">
             {profile?.name?.[0]?.toUpperCase()}
           </div>
           <div>
@@ -77,7 +77,7 @@ export default function ProfilePage() {
         </div>
 
         {stats && (
-          <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-navy-800/60">
+          <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-800">
             {[
               { label: 'Cases',     value: stats.total_cases },
               { label: 'Documents', value: stats.documents_uploaded },
@@ -94,7 +94,7 @@ export default function ProfilePage() {
 
       {/* Edit Profile */}
       <div className="card">
-        <h3 className="font-bold text-white mb-5 flex items-center gap-2"><User size={16} className="text-gold-400" /> Edit Profile</h3>
+        <h3 className="font-bold text-white mb-5 flex items-center gap-2"><User size={16} className="text-primary-400" /> Edit Profile</h3>
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <div>
             <label className="label">Full Name</label>
@@ -123,7 +123,7 @@ export default function ProfilePage() {
 
       {/* Change Password */}
       <div className="card">
-        <h3 className="font-bold text-white mb-5 flex items-center gap-2"><Lock size={16} className="text-gold-400" /> Change Password</h3>
+        <h3 className="font-bold text-white mb-5 flex items-center gap-2"><Lock size={16} className="text-primary-400" /> Change Password</h3>
         <form onSubmit={handleChangePassword} className="space-y-4">
           <div>
             <label className="label">Current Password</label>

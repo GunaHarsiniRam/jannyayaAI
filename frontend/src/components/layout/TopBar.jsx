@@ -1,71 +1,49 @@
 import React from 'react'
 import { useLocation, Link } from 'react-router-dom'
-import { Bell, Search } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 const PAGE_TITLES = {
-  '/dashboard':    { title: 'Dashboard',           subtitle: 'Your legal empowerment hub' },
-  '/chat':         { title: 'Legal Assistant',     subtitle: 'AI-powered legal guidance' },
-  '/interview':    { title: 'AI Legal Interview',  subtitle: 'Structured legal consultation' },
-  '/documents':    { title: 'Document Manager',    subtitle: 'Upload and analyze legal documents' },
-  '/evidence':     { title: 'Evidence Vault',      subtitle: 'Organize and classify your evidence' },
-  '/translator':   { title: 'Document Translator', subtitle: 'Simplify complex legal language' },
-  '/risk-scanner': { title: 'Legal Risk Scanner',  subtitle: 'Identify risks in your documents' },
-  '/cases':        { title: 'My Cases',            subtitle: 'Manage your legal situations' },
-  '/navigation':   { title: 'Legal Navigation',    subtitle: 'Step-by-step legal guidance' },
-  '/voice':        { title: 'Voice Assistant',     subtitle: 'Speak your legal questions' },
-  '/profile':      { title: 'My Profile',          subtitle: 'Manage your account settings' },
-  '/emergency':    { title: 'Emergency Help',      subtitle: 'Urgent legal guidance' },
-  '/router':       { title: 'Department Router',   subtitle: 'Find the right authority' },
-  '/schemes':      { title: 'Scheme Advisor',      subtitle: 'Government schemes for you' },
-  '/applications': { title: 'App Generator',       subtitle: 'Generate legal documents' },
-  '/court-prep':   { title: 'Court Preparation',   subtitle: 'Prepare before court' },
+  '/dashboard': { title: 'Dashboard', subtitle: 'Your legal empowerment hub' },
+  '/chat': { title: 'Legal Assistant', subtitle: 'AI-powered legal guidance' },
+  '/interview': { title: 'AI Legal Interview', subtitle: 'Structured consultation' },
+  '/documents': { title: 'Document Manager', subtitle: 'Analyze legal documents' },
+  '/evidence': { title: 'Evidence Vault', subtitle: 'Organize evidence' },
+  '/translator': { title: 'Document Translator', subtitle: 'Simplify legal language' },
+  '/risk-scanner': { title: 'Risk Scanner', subtitle: 'Identify risks' },
+  '/cases': { title: 'My Cases', subtitle: 'Manage legal situations' },
+  '/navigation': { title: 'Legal Navigation', subtitle: 'Step-by-step guidance' },
+  '/voice': { title: 'Voice Assistant', subtitle: 'Speak your questions' },
+  '/profile': { title: 'My Profile', subtitle: 'Account settings' },
+  '/emergency': { title: 'Emergency Help', subtitle: 'Urgent guidance' },
+  '/router': { title: 'Department Router', subtitle: 'Find authority' },
+  '/schemes': { title: 'Scheme Advisor', subtitle: 'Government schemes' },
+  '/applications': { title: 'App Generator', subtitle: 'Generate documents' },
+  '/court-prep': { title: 'Court Preparation', subtitle: 'Prepare for court' },
 }
 
 export default function TopBar() {
   const location = useLocation()
   const { user } = useAuth()
   const info = PAGE_TITLES[location.pathname] || { title: 'JanNyaya AI', subtitle: '' }
-  const initials = user?.name
-    ? user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-    : 'U'
-
-  const today = new Date().toLocaleDateString('en-IN', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-  })
+  const initials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'U'
 
   return (
-    <header className="h-16 bg-white border-b border-surface-200 flex items-center justify-between px-6 shrink-0"
-      style={{ boxShadow: '0 1px 0 #E5E7EB, 0 2px 8px rgba(0,0,0,0.03)' }}
-    >
-      {/* Left: page title */}
+    <header className="h-20 bg-white border-b border-surface-200 flex items-center justify-between px-8">
       <div>
-        <h1 className="text-base font-display font-bold text-navy-900 leading-tight">{info.title}</h1>
-        {info.subtitle && (
-          <p className="text-[11px] text-surface-400 leading-tight mt-0.5">{info.subtitle}</p>
-        )}
+        <h1 className="text-xl font-bold text-navy-900">{info.title}</h1>
+        {info.subtitle && <p className="text-sm text-surface-500">{info.subtitle}</p>}
       </div>
-
-      {/* Right: date + status + bell + avatar */}
-      <div className="flex items-center gap-2">
-        {/* Date */}
-        <span className="hidden lg:block text-xs text-surface-400 font-medium mr-2">{today}</span>
-
-        {/* AI Status */}
-        <div className="hidden sm:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 text-xs text-emerald-700 font-semibold">
-          <span className="status-dot online" />
-          AI Online
+      <div className="flex items-center gap-4">
+        <div className="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-sm text-emerald-700 font-semibold">AI Online</span>
         </div>
-
-        {/* Notification */}
-        <button className="relative btn-icon">
-          <Bell size={15} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-navy-600" />
+        <button className="relative p-2 hover:bg-surface-100 rounded-lg">
+          <Bell size={18} className="text-surface-600" />
+          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-600" />
         </button>
-
-        {/* Avatar */}
-        <Link to="/profile"
-          className="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 flex items-center justify-center text-gold-400 font-bold text-sm shadow-navy hover:shadow-glow-blue transition-all">
+        <Link to="/profile" className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold shadow-btn hover:shadow-glow-blue transition-all">
           {initials}
         </Link>
       </div>

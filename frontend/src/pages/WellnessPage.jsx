@@ -56,7 +56,7 @@ export default function WellnessPage() {
           </div>
 
           <div>
-            <label className="label">Stress Level: <span className="text-gold-400 font-bold">{stress}/10</span></label>
+            <label className="label">Stress Level: <span className="text-primary-400 font-bold">{stress}/10</span></label>
             <input
               type="range" min={1} max={10} value={stress}
               onChange={e => setStress(Number(e.target.value))}

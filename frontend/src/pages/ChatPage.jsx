@@ -13,29 +13,29 @@ import toast from 'react-hot-toast'
 // ── Markdown renderer ─────────────────────────────────────────────────────────
 function MD({ text, isUser }) {
   if (!text) return null
-  const textColor = isUser ? 'text-white' : 'text-surface-900'
-  const mutedColor = isUser ? 'text-blue-100' : 'text-surface-600'
-  const bulletColor = isUser ? 'text-gold-300' : 'text-navy-600'
+  const textColor = isUser ? 'text-white' : 'text-navy-900'
+  const mutedColor = isUser ? 'text-blue-100' : 'text-surface-700'
+  const bulletColor = isUser ? 'text-blue-200' : 'text-blue-600'
   const headingColor = isUser ? 'text-white' : 'text-navy-900'
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-3">
       {text.split('\n').map((line, i) => {
         if (!line.trim()) return <div key={i} className="h-1" />
-        if (line.startsWith('### ')) return <p key={i} className={`font-bold text-sm mt-3 mb-1 ${headingColor}`}>{line.slice(4)}</p>
-        if (line.startsWith('## '))  return <p key={i} className={`font-bold text-base mt-4 mb-1 ${headingColor}`}>{line.slice(3)}</p>
-        if (line.startsWith('# '))   return <p key={i} className={`font-bold text-lg mt-4 mb-1 ${headingColor}`}>{line.slice(2)}</p>
-        if (line.match(/^\*\*(.+)\*\*$/)) return <p key={i} className={`font-semibold text-sm ${textColor}`}>{line.slice(2, -2)}</p>
+        if (line.startsWith('### ')) return <h3 key={i} className={`font-bold text-base mt-4 mb-2 ${headingColor}`}>{line.slice(4)}</h3>
+        if (line.startsWith('## '))  return <h2 key={i} className={`font-bold text-lg mt-5 mb-2 ${headingColor}`}>{line.slice(3)}</h2>
+        if (line.startsWith('# '))   return <h1 key={i} className={`font-bold text-xl mt-5 mb-3 ${headingColor}`}>{line.slice(2)}</h1>
+        if (line.match(/^\*\*(.+)\*\*$/)) return <p key={i} className={`font-bold text-sm ${textColor}`}>{line.slice(2, -2)}</p>
         if (line.match(/^[-•*]\s/)) return (
-          <div key={i} className={`flex items-start gap-2 text-sm ${mutedColor}`}>
-            <span className={`${bulletColor} mt-1 shrink-0 font-bold`}>•</span>
-            <span>{line.slice(2)}</span>
+          <div key={i} className={`flex items-start gap-3 text-sm ${mutedColor}`}>
+            <span className={`${bulletColor} mt-1 shrink-0 font-bold text-base`}>•</span>
+            <span className="flex-1">{line.slice(2)}</span>
           </div>
         )
         if (line.match(/^\d+\.\s/)) return (
-          <div key={i} className={`flex items-start gap-2 text-sm ${mutedColor}`}>
-            <span className={`${bulletColor} shrink-0 font-bold min-w-[1.2rem]`}>{line.match(/^\d+/)[0]}.</span>
-            <span>{line.replace(/^\d+\.\s/, '')}</span>
+          <div key={i} className={`flex items-start gap-3 text-sm ${mutedColor}`}>
+            <span className={`${bulletColor} shrink-0 font-bold min-w-[1.75rem]`}>{line.match(/^\d+/)[0]}.</span>
+            <span className="flex-1">{line.replace(/^\d+\.\s/, '')}</span>
           </div>
         )
         return <p key={i} className={`text-sm leading-relaxed ${mutedColor}`}>{line}</p>
@@ -120,21 +120,34 @@ function Message({ role, content, sources, actions, documents, isError, timestam
 
           {/* Suggested Next Steps */}
           {actions?.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-surface-100">
-              <p className="text-xs font-bold text-navy-700 mb-3 flex items-center gap-1.5 uppercase tracking-wide">
-                <CheckCircle size={12} className="text-emerald-600" /> Suggested Next Steps
-              </p>
-              <ul className="space-y-2">
-                {actions.map((a, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs text-surface-700">
-                    <span className="w-5 h-5 rounded-full bg-navy-100 text-navy-700 flex items-center justify-center shrink-0 text-[10px] font-bold mt-0.5">
-                      {i + 1}
-                    </span>
-                    {a}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="bg-white rounded-xl p-5 border border-surface-200">
+          <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-lg p-4 mb-4">
+            <h4 className="font-bold text-white flex items-center gap-2 text-base">
+              <CheckCircle size={18} />
+              Suggested Next Steps
+            </h4>
+          </div>
+          
+          <div className="space-y-3">
+            {actions.map((action, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.1 }}
+                className="flex items-start gap-4 bg-surface-50 rounded-xl p-4 border border-surface-200 hover:border-emerald-300 hover:shadow-md transition-all group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shrink-0 shadow-md text-white font-bold text-base">
+                  {i + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-navy-900 leading-relaxed font-medium">{action}</p>
+                </div>
+                <ChevronRight size={18} className="text-surface-400 group-hover:text-emerald-600 shrink-0 mt-1 transition-colors" />
+              </motion.div>
+            ))}
+          </div>
+        </div>
           )}
 
           {/* Documents needed */}

@@ -81,7 +81,7 @@ export default function CaseDetailPage() {
             <button key={s}
               onClick={() => handleUpdateStatus(s)}
               className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all
-                ${caseData.status === s ? 'bg-navy-600 text-gold-400 border border-navy-500/50' : 'bg-navy-800/60 text-slate-400 hover:bg-navy-700/60 border border-navy-700/50'}`}>
+                ${caseData.status === s ? 'bg-primary-600 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>
               {s.replace('_', ' ')}
             </button>
           ))}
@@ -128,11 +128,11 @@ export default function CaseDetailPage() {
             <div className="space-y-4">
               {caseData.timeline.map((event, i) => (
                 <div key={i} className="flex gap-4">
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-navy-500 to-navy-700 border border-gold-500/20 flex items-center justify-center shrink-0 z-10 shadow text-gold-400 text-xs font-bold">
+                  <div className="w-7 h-7 rounded-full bg-primary-600 flex items-center justify-center shrink-0 z-10 shadow text-white text-xs font-bold">
                     {i + 1}
                   </div>
                   <div className="flex-1 bg-slate-800/40 rounded-xl p-3.5 border border-slate-700/40">
-                    {event.date && <p className="text-xs text-gold-400 font-semibold mb-1">{event.date}</p>}
+                    {event.date && <p className="text-xs text-primary-400 font-semibold mb-1">{event.date}</p>}
                     <p className="font-medium text-white text-sm">{event.event}</p>
                     {event.description && <p className="text-slate-400 text-xs mt-1">{event.description}</p>}
                   </div>

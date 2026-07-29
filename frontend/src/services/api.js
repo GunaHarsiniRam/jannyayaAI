@@ -53,9 +53,11 @@ export default api
 // ── Feature-specific service functions ───────────────────────────────────────
 
 export const legalService = {
-  query:         (data) => api.post('/legal/query',         data),
-  riskScan:      (data) => api.post('/legal/risk-scan',      data),
-  navigationMap: (data) => api.post('/legal/navigation-map', data),
+  query:            (data) => api.post('/legal/query',            data),
+  riskScan:         (data) => api.post('/legal/risk-scan',         data),
+  timeline:         (data) => api.post('/legal/timeline',          data),
+  navigationMap:    (data) => api.post('/legal/navigation-map',    data),
+  innocenceSupport: (data) => api.post('/legal/innocence-support', data),
 }
 
 export const documentService = {
@@ -76,6 +78,10 @@ export const caseService = {
   update:      (id, data)  => api.put(`/cases/${id}`,       data),
   delete:      (id)        => api.delete(`/cases/${id}`),
   addTimeline: (id, data)  => api.post(`/cases/${id}/timeline`, data),
+}
+
+export const wellnessService = {
+  getSupport: (data) => api.post('/wellness/support', data),
 }
 
 export const userService = {
@@ -109,26 +115,5 @@ export const companionService = {
   emergencyHistory: ()        => api.get('/companion/emergency/history'),
   addMemory:        (data)    => api.post('/companion/memory/add',         data),
   getMemory:        (case_id) => api.get(`/companion/memory/${case_id}`),
-}
-
-export const departmentRouterService = {
-  analyze: (data) => api.post('/router/analyze',  data),
-  history: ()     => api.get('/router/history'),
-}
-
-export const schemeAdvisorService = {
-  recommend: (data) => api.post('/schemes/recommend', data),
-}
-
-export const applicationService = {
-  getTypes:     ()         => api.get('/applications/types'),
-  getQuestions: (docType)  => api.get(`/applications/questions/${docType}`),
-  generate:     (data)     => api.post('/applications/generate', data),
-  history:      ()         => api.get('/applications/history'),
-}
-
-export const courtPrepService = {
-  analyze: (data) => api.post('/court-prep/analyze', data),
-  history: ()     => api.get('/court-prep/history'),
 }
 

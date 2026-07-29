@@ -76,20 +76,20 @@ export default function NavigationMapPage() {
             <div className="space-y-2">
               {result.steps?.map((step, i) => (
                 <div key={i} className={`border rounded-xl overflow-hidden transition-all
-                  ${open === i ? 'border-gold-500/40 bg-navy-800/40' : 'border-navy-700/50 bg-navy-800/20'}`}>
+                  ${open === i ? 'border-primary-600/50 bg-primary-900/10' : 'border-slate-700/50 bg-slate-800/30'}`}>
                   <button
                     onClick={() => setOpen(open === i ? -1 : i)}
                     className="w-full flex items-center gap-4 p-4 text-left"
                   >
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0
-                      ${open === i ? 'bg-gold-500/20 text-gold-400 border border-gold-500/30' : 'bg-navy-700 text-slate-400'}`}>
+                      ${open === i ? 'bg-primary-600 text-white' : 'bg-slate-700 text-slate-400'}`}>
                       {step.step_number}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-white text-sm">{step.title}</p>
                       {step.estimated_time && <p className="text-xs text-slate-500">{step.estimated_time}</p>}
                     </div>
-                    {open === i ? <ChevronDown size={16} className="text-gold-400 shrink-0" /> : <ChevronRight size={16} className="text-slate-600 shrink-0" />}
+                    {open === i ? <ChevronDown size={16} className="text-primary-400 shrink-0" /> : <ChevronRight size={16} className="text-slate-600 shrink-0" />}
                   </button>
 
                   {open === i && (
@@ -102,7 +102,7 @@ export default function NavigationMapPage() {
                           <ul className="space-y-1.5">
                             {step.action_items.map((a, j) => (
                               <li key={j} className="flex items-start gap-2 text-sm text-slate-300">
-                                <ChevronRight size={13} className="text-gold-500 shrink-0 mt-0.5" /> {a}
+                                <ChevronRight size={13} className="text-primary-500 shrink-0 mt-0.5" /> {a}
                               </li>
                             ))}
                           </ul>

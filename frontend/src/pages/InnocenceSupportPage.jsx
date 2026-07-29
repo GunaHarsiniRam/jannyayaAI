@@ -90,7 +90,7 @@ export default function InnocenceSupportPage() {
             <span className="text-xs text-slate-600">{situation.length} characters</span>
             <button
               onClick={() => setSituation(EXAMPLE)}
-              className="text-xs text-gold-500 hover:text-gold-400"
+              className="text-xs text-primary-500 hover:text-primary-400"
             >
               Load example →
             </button>
@@ -152,12 +152,12 @@ export default function InnocenceSupportPage() {
             {result.documents_to_collect?.length > 0 && (
               <div className="card">
                 <p className="font-semibold text-white mb-3 flex items-center gap-2 text-sm">
-                  <FileText size={14} className="text-gold-400" /> Documents to Collect Now
+                  <FileText size={14} className="text-primary-400" /> Documents to Collect Now
                 </p>
                 <ul className="space-y-2">
                   {result.documents_to_collect.map((d, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-slate-400">
-                      <span className="text-gold-500 shrink-0">✓</span> {d}
+                      <span className="text-primary-500 shrink-0">✓</span> {d}
                     </li>
                   ))}
                 </ul>

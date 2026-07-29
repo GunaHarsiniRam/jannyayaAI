@@ -27,7 +27,7 @@ function DocumentCard({ doc, onDelete, onRefresh }) {
     <div className="card hover:border-slate-700 transition-all">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
-          <FileText size={18} className="text-gold-400" />
+          <FileText size={18} className="text-primary-400" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
@@ -162,9 +162,7 @@ export default function DocumentsPage() {
         onDragLeave={() => setIsDragOver(false)}
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all
-          ${isDragOver
-            ? 'border-gold-500/60 bg-gold-500/5'
-            : 'border-navy-700/60 hover:border-navy-600/80 bg-navy-900/30'}`}
+          ${isDragOver ? 'border-primary-500 bg-primary-500/10' : 'border-slate-700 hover:border-slate-600 bg-slate-900/50'}`}
       >
         <input
           ref={fileInputRef}
@@ -176,13 +174,13 @@ export default function DocumentsPage() {
         />
         {uploading ? (
           <div className="flex flex-col items-center gap-3">
-            <Loader2 size={36} className="text-gold-400 animate-spin" />
+            <Loader2 size={36} className="text-primary-400 animate-spin" />
             <p className="text-slate-300 font-medium">Uploading and processing…</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-navy-800/80 border border-navy-700/50 flex items-center justify-center">
-              <Upload size={24} className="text-gold-400" />
+            <div className="w-14 h-14 rounded-2xl bg-primary-500/10 flex items-center justify-center">
+              <Upload size={24} className="text-primary-400" />
             </div>
             <div>
               <p className="font-semibold text-white">
